@@ -20,79 +20,6 @@ const SAMPLE_PROMPTS = [
   },
 ];
 
-const DEMO_PREVIEW_ANALYSIS: BriefAnalysis = {
-  confirmed: [
-    {
-      requirement: "Website is for a bakery business",
-      category: "Deliverable",
-      exactQuote: "website for my bakery business",
-    },
-    {
-      requirement: "Must be mobile-friendly / responsive on phones",
-      category: "Feature",
-      exactQuote: "work well on phones",
-    },
-  ],
-  unclear: [
-    {
-      termOrPhrase: "modern",
-      exactQuote: "Need a modern website",
-      whyUnclear: "Design style is subjective and has no visual reference.",
-      clarificationNeeded: "Share 2–3 example websites or preferred colors/fonts.",
-    },
-    {
-      termOrPhrase: "quickly",
-      exactQuote: "for my bakery business quickly",
-      whyUnclear: "No specific launch date or number of days is stated.",
-      clarificationNeeded: "Confirm exact target launch date.",
-    },
-  ],
-  missing: [
-    {
-      topic: "Number of pages or screens",
-      whyImportant: "Determines design and development effort.",
-    },
-    {
-      topic: "Budget & revision limits",
-      whyImportant: "Prevents unpaid scope creep and sets clear delivery boundaries.",
-    },
-    {
-      topic: "Content & photo ownership",
-      whyImportant: "Clarifies who supplies text and product photos.",
-    },
-  ],
-  draftBrief: {
-    projectSummary: "Build a mobile-responsive website for a bakery business.",
-    confirmedScope: "Bakery business website that works well on phones (exact pages: To be confirmed).",
-    timeline: "To be confirmed (client requested 'quickly' without a specific date).",
-    budget: "To be confirmed",
-    contentOwnership: "To be confirmed",
-    definitionOfDone: "To be confirmed",
-  },
-  deliverablesChecklist: [
-    { id: "del-1", task: "Website for bakery business", status: "Confirmed", exactQuote: "website for my bakery business" },
-    { id: "del-2", task: "Mobile-responsive layout across phones", status: "Confirmed", exactQuote: "work well on phones" },
-    { id: "del-3", task: "Final page count & sitemap approval", status: "To be confirmed" },
-  ],
-  clientQuestions: [
-    {
-      priority: "High",
-      question: "How many pages do you need, and do customers need to place orders online?",
-      relatedTo: "Missing scope & page count",
-    },
-    {
-      priority: "High",
-      question: "What specific target date do you need the website launched by?",
-      relatedTo: "Unclear timeline ('quickly')",
-    },
-    {
-      priority: "High",
-      question: "What budget range have you set aside for this project?",
-      relatedTo: "Missing budget",
-    },
-  ],
-};
-
 export default function BriefReadyWorkspace() {
   const [rawRequest, setRawRequest] = useState("");
   const [submittedRequest, setSubmittedRequest] = useState("");
@@ -118,21 +45,15 @@ export default function BriefReadyWorkspace() {
         body: JSON.stringify({ requestText: trimmed }),
       });
 
+      const data = await response.json();
       if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || "Analysis service not connected yet.");
+        throw new Error(data.error || `Server error (${response.status})`);
       }
 
-      const data: BriefAnalysis = await response.json();
-      setAnalysis(data);
+      setAnalysis(data as BriefAnalysis);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Failed to analyze brief.";
-      if (message.includes("not connected") || message.includes("404") || message.includes("Unexpected token")) {
-        setAnalysis(DEMO_PREVIEW_ANALYSIS);
-        setError("Preview Mode: Showing sample audit layout. Live Gemini AI connects in the next step!");
-      } else {
-        setError(message);
-      }
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -218,7 +139,7 @@ export default function BriefReadyWorkspace() {
           </div>
 
           {error && (
-            <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+            <div className="mt-3 rounded-lg bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800">
               {error}
             </div>
           )}
