@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BriefReady — Zero-Assumption Project Brief Review Assistant
 
-## Getting Started
+**Live Web App:** https://briefready-pink-ten.vercel.app/
+**GitHub Repository:** https://github.com/harshithasomashekar18/briefready
 
-First, run the development server:
+## Problem Statement
+Freelancers and solo builders frequently receive informal, vague, or contradictory client messages via WhatsApp, email, or chat (e.g., *"Build a modern website quickly"*). Guessing missing scope, timelines, budgets, or revision limits leads directly to unpaid scope creep, rework, and client disputes.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Solution: No Evidence = No Confirmation
+**BriefReady** is a zero-assumption project brief audit workspace that analyzes raw client requests and enforces a strict guardrail: **no requirement is marked Confirmed unless backed by an exact verbatim substring quote from the client's message.**
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Key Features
+1. **Tri-Label Scope Audit:**
+   - **Confirmed Requirements:** Explicit facts backed by exact verbatim quotes from the source text.
+   - **Unclear / Subjective Wording:** Flags vague adjectives (e.g., *"modern"*, *"quickly"*) or contradictory instructions (e.g., *"5-page site"* vs. *"just a home and contact page"*).
+   - **Missing Decisions:** Identifies unstated project essentials (budget, target deadline, page count, content ownership, hosting/deployment, revision limits, definition of done).
+2. **Side-by-Side Source Verification:** Keeps the original client message pinned beside the audit results for instant quote verification.
+3. **Inline-Editable Brief & Deliverables Checklist:** Generates a structured zero-assumption draft brief where unresolved fields remain strictly labeled `"To be confirmed"` until verified.
+4. **Prioritized Plain-English Client Questions:** Produces polite, jargon-free questions ranked by **High**, **Medium**, and **Low** priority.
+5. **One-Click Clipboard Export & Zero-Retention Privacy:** Copy the formatted brief or clarifying questions directly to your clipboard; zero user data is stored on any server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack & AI Disclosure
+- **Frontend:** Next.js 16 (App Router), React, TypeScript, Tailwind CSS, Lucide Icons (`lucide-react`)
+- **Backend:** Next.js Server Route Handlers (`/api/analyze`)
+- **AI Engine:** Google Gemini API (`gemini-3.5-flash-lite`) via official `@google/genai` SDK with strict JSON `responseSchema` enforcement and deterministic server-side substring quote verification
+- **Hosting:** Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Local Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com
+   cd briefready
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Create `.env.local` in the root directory and add your Google Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
