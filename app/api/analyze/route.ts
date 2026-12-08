@@ -175,23 +175,40 @@ export async function POST(req: NextRequest) {
     }
 
     const ai = new GoogleGenAI({ apiKey });
+    const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+    let rawJson: string | undefined;
+    let lastError: unknown = null;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: `Audit the following raw client project request under strict zero-assumption rules:\n\n"""\n${requestText}\n"""`,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        responseMimeType: "application/json",
-        responseSchema: briefAnalysisSchema,
-        temperature: 0.1,
-      },
-    });
+    for (const modelName of modelsToTry) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: `Audit the following raw client project request under strict zero-assumption rules:\n\n"""\n${requestText}\n"""`,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            responseMimeType: "application/json",
+            responseSchema: briefAnalysisSchema,
+            temperature: 0.1,
+          },
+        });
+        if (response.text) {
+          rawJson = response.text;
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+    }
 
-    const rawJson = response.text;
     if (!rawJson) {
+      console.error("All Gemini fallback models failed:", lastError);
       return NextResponse.json(
-        { error: "AI returned an empty response. Please try again." },
-        { status: 502 }
+        {
+          error:
+            "The AI service is experiencing temporary high traffic. Please wait 5 seconds and click 'Run Zero-Assumption Audit' again.",
+        },
+        { status: 503 }
       );
     }
 
@@ -208,8 +225,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(parsed, { status: 200 });
   } catch (error: unknown) {
     console.error("BriefReady /api/analyze error:", error);
-    const message =
-      error instanceof Error ? error.message : "Unexpected error analyzing client request.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unexpected error analyzing client request. Please try again." },
+      { status: 500 }
+    );
   }
 }
